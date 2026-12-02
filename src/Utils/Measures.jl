@@ -253,19 +253,32 @@ Provide Silhouette scoring for cluster outputs
 # Notes:
 - the matrix of pairwise distances can be obtained with the function [`pairwise`](@ref)
 - this function doesn't sample. If needed, sample beforehand
-- to get the score for the cluster simply compute the `mean`
+- to get the score for the cluster, for example to find the "best fitting number of classes, simply compute the `mean` for each cluster result (higher is better)
 - see also the [Wikipedia article](https://en.wikipedia.org/wiki/Silhouette_(clustering))
 
 # Example:
 ```julia
-julia> x  = [1 2 3 3; 1.2 3 3.1 3.2; 2 4 6 6.2; 2.1 3.5 5.9 6.3];
-
-julia> s_scores = silhouette(pairwise(x),[1,2,2,2])
+julia> using BetaML, Statistics
+julia> x   = [1 2 3 3; 1.2 3 3.1 5.2; 2 4 6 6.2; 2.1 3.5 5.9 6.3];
+julia> cl2 = fit!(KMeansClusterer(n_classes=2),x); # [1,1,2,2]
+julia> cl3 = fit!(KMeansClusterer(n_classes=3),x); # [1,2,3,3]
+julia> pd  = pairwise(x);  # pairwise distance
+julia> s_scores_2 = silhouette(pd,cl2)
 4-element Vector{Float64}:
-  0.0
- -0.7590778795827623
-  0.5030093571833065
-  0.4936350560759424
+ 0.49930002928853334
+ 0.2536852503743219
+ 0.8716833142280813
+ 0.8668865787455341
+julia> s_scores_3 = silhouette(pd,cl3)
+4-element Vector{Float64}:
+ 0.0
+ 0.0
+ 0.8408165633118914
+ 0.8335807969689567
+julia> s_scores_2_mean = mean(s_scores_2)
+0.6228887931591177
+julia> s_scores_3_mean = mean(s_scores_3)
+0.41859934007021204
 ```
 """
 function silhouette(distances,classes)
